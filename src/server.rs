@@ -68,7 +68,7 @@ pub fn routes(
     router
         // ── Operational ──────────────────────────────────────────────────
         .route("/v1/health", get(handlers::health))
-        // ── Admin UI (RFW) ─────────────────────────────────────────────────
+        // ── Admin UI (SDUI) ─────────────────────────────────────────────────
         .route("/v1/admin/ui/{*page}", get(crate::admin_ui::get_admin_ui))
         .route("/v1/admin/{resource}", get(crate::admin_ui::get_admin_data))
         .route("/v1/readiness", get(handlers::readiness))
@@ -101,7 +101,7 @@ pub fn routes(
                 .put(admin_api::update_property)
                 .delete(admin_api::delete_property),
         )
-        // POST alias for RFW row_action_post (renderer only supports POST)
+        // POST alias for SDUI row_action_post (renderer only supports POST)
         .route(
             "/v1/admin/properties/{id}/delete",
             post(crate::stat_aliases::property_delete),

@@ -51,7 +51,7 @@ graph TD
     end
     subgraph Read side
         F[Data API - sentin8:stat:data:read] --> R[Rollups: counts, funnels, sessions]
-        G["Admin RFW UI + API"]
+        G["Admin SDUI UI + API"]
         G --> P["(Properties / dimensions)"]
     end
     subgraph SGsi54rs["Embedded worker (background tasks)"]

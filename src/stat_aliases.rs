@@ -2,14 +2,14 @@
 // SPDX-FileCopyrightText: Copyright Hamid Jahanzad <Hamid@Jahanzad.com>
 // SPDX-License-Identifier: Apache-2.0
 
-//! Annotated RFW POST-alias wrapper (Dash 28.14): the same handler body,
+//! Annotated SDUI POST-alias wrapper (Dash 28.14): the same handler body,
 //! alias path (OAPEC design §2 rule 3).
 
 use crate::handlers::AppState;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 
-/// `POST /v1/admin/properties/{id}/delete` - RFW alias of
+/// `POST /v1/admin/properties/{id}/delete` - SDUI alias of
 /// `DELETE /v1/admin/properties/{id}`.
 #[utoipa::path(
     post,
