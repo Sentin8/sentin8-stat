@@ -125,20 +125,67 @@ CREATE POLICY stat_events_update ON stat.events FOR UPDATE USING (sentin8_contex
 DROP POLICY IF EXISTS stat_events_delete ON stat.events;
 CREATE POLICY stat_events_delete ON stat.events FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
 
--- Create initial partitions for today + 7 days ahead.
--- (The stat also calls EnsurePartitionsAhead at startup, but having
--- these in the init SQL ensures the table is usable immediately.)
-DO $$
+-- Partition maintenance (stat DESIGN.md, cross-cutting: Partition
+-- maintenance). Idempotent: creates every missing daily partition for
+-- `today + 0 .. today + days ahead`; existing partitions are left
+-- untouched. Runs as a plain SQL function so the worker can call it at
+-- boot and on an hourly tick - the horizon re-extends without a
+-- restart. `stat_maintenance.stat_events_ahead_days` tunes the horizon
+-- the worker passes (default 3 beyond today's partition; the init seed
+-- below uses a wider 7 for a fresh install). Defined BEFORE the seed
+-- call so the init executes top-to-bottom.
+CREATE TABLE IF NOT EXISTS stat.stat_maintenance (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+INSERT INTO stat.stat_maintenance (key, value)
+VALUES ('stat_events_ahead_days', '3')
+ON CONFLICT (key) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION stat.ensure_events_partitions_ahead(days INTEGER DEFAULT 3)
+RETURNS INTEGER
+LANGUAGE plpgsql
+AS $$
 DECLARE
-    d DATE;
+    d        DATE;
     part_name TEXT;
+    created  INTEGER := 0;
 BEGIN
-    FOR i IN 0..7 LOOP
+    IF days IS NULL OR days < 0 THEN
+        RAISE EXCEPTION 'ensure_events_partitions_ahead: days must be >= 0, got %', days;
+    END IF;
+    FOR i IN 0..days LOOP
         d := CURRENT_DATE + i;
         part_name := 'stat_events_' || to_char(d, 'YYYY_MM_DD');
-        EXECUTE format('CREATE TABLE IF NOT EXISTS %s PARTITION OF stat.events FOR VALUES FROM (%L) TO (%L)',
-            part_name, d, d + 1);
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'stat' AND c.relname = part_name
+        ) THEN
+            EXECUTE format(
+                'CREATE TABLE IF NOT EXISTS stat.%I PARTITION OF stat.events FOR VALUES FROM (%L) TO (%L)',
+                part_name, d, d + 1);
+            created := created + 1;
+        END IF;
     END LOOP;
+    RETURN created;
+END;
+$$;
+
+-- Seed partitions for today + 7 (a fresh install gets a usable table
+-- immediately) via the SAME function the worker drives at runtime, so
+-- the seed and the maintenance path are one mechanism. Every partition
+-- name is SCHEMA-QUALIFIED inside the function: an unqualified
+-- `CREATE TABLE ... PARTITION OF stat.events` resolves against the
+-- executing role's search_path, and the superuser path resolves `auth`
+-- first - the partitions would be created as auth.stat_events_*, tables
+-- the partitioned parent never sees, and every insert would fail with
+-- `no partition of relation "events" found for row` (STATPART-1).
+DO $$
+DECLARE
+    days INTEGER := 7;
+BEGIN
+    PERFORM stat.ensure_events_partitions_ahead(days);
 END $$;
 
 -- stat.sessions: session records created/updated by the pipeline.

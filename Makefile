@@ -108,10 +108,10 @@ help: ## Show this help
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
 build: ## cargo build (dev profile; RELEASE=--release for release)
-	@$(CARGO) build $(RELEASE)
+	@export SQLX_OFFLINE=true; $(CARGO) build $(RELEASE)
 
 test: ## cargo test
-	@$(CARGO) test
+	@export SQLX_OFFLINE=true; $(CARGO) test
 
 lint: ## cargo fmt -- --check
 	@$(CARGO) fmt -- --check

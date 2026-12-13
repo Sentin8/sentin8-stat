@@ -12,6 +12,7 @@
 
 pub mod alerts;
 pub mod audit_consumer;
+pub mod partitions;
 pub mod pipeline;
 pub mod rollups;
 pub mod telemetry_sub;
@@ -44,6 +45,11 @@ const MAX_RETRIES: u32 = 3;
 /// Spawn every worker task. Called once at service state build - the
 /// tasks run until process shutdown and share the service's capped pool.
 pub async fn spawn(pool: sqlx::PgPool, config: &StatConfig, bus: BusClient) {
+    // Partition maintenance (stat DESIGN.md, cross-cutting): boot-time
+    // ensure + hourly re-extend of the `stat.events` daily-partition
+    // horizon, so a long-running fleet never hits a missing partition.
+    partitions::spawn(pool.clone());
+
     // Curated alert evaluator - every 60s, reads aggregate_*_daily
     // and produces `sentin8:stat:alert:event_spike` /
     // `sentin8:stat:alert:conversion_drop` events via Bus HTTP API
