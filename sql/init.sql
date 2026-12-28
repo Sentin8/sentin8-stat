@@ -5,8 +5,8 @@
 
 -- Sentin8:Stat - standalone analytics and telemetry collection service.
 -- References: design/sentin8-stat-technical-design.md
--- RLS helpers (sentin8_context_initialized, sentin8_bypass_rls, sentin8_current_env_id,
--- sentin8_current_env_id) are defined in the platform migration SQL.
+-- RLS helpers (sentin8_context_initialized, sentin8_current_env_id) are
+-- defined in the platform migration SQL.
 --
 -- This file contains the stat tables (with archive columns on
 -- stat.events) and the platform properties seed.
@@ -42,13 +42,13 @@ CREATE INDEX IF NOT EXISTS idx_stat_properties_env ON stat.properties (env_id);
 ALTER TABLE stat.properties ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.properties FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_properties_select ON stat.properties;
-CREATE POLICY stat_properties_select ON stat.properties FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_properties_select ON stat.properties FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_properties_insert ON stat.properties;
-CREATE POLICY stat_properties_insert ON stat.properties FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_properties_insert ON stat.properties FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_properties_update ON stat.properties;
-CREATE POLICY stat_properties_update ON stat.properties FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_properties_update ON stat.properties FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_properties_delete ON stat.properties;
-CREATE POLICY stat_properties_delete ON stat.properties FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_properties_delete ON stat.properties FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- Policy stat-emit boot read - RETIRED (architecture-
 -- principles §6.6a): emitters identify by `property_slug`
@@ -117,13 +117,13 @@ CREATE INDEX IF NOT EXISTS idx_stat_events_archive
 ALTER TABLE stat.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.events FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_events_select ON stat.events;
-CREATE POLICY stat_events_select ON stat.events FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_events_select ON stat.events FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_events_insert ON stat.events;
-CREATE POLICY stat_events_insert ON stat.events FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_events_insert ON stat.events FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_events_update ON stat.events;
-CREATE POLICY stat_events_update ON stat.events FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_events_update ON stat.events FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_events_delete ON stat.events;
-CREATE POLICY stat_events_delete ON stat.events FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_events_delete ON stat.events FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- Partition maintenance (stat DESIGN.md, cross-cutting: Partition
 -- maintenance). Idempotent: creates every missing daily partition for
@@ -219,13 +219,13 @@ CREATE INDEX IF NOT EXISTS idx_stat_sessions_env ON stat.sessions (env_id);
 ALTER TABLE stat.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.sessions FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_sessions_select ON stat.sessions;
-CREATE POLICY stat_sessions_select ON stat.sessions FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_sessions_select ON stat.sessions FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_sessions_insert ON stat.sessions;
-CREATE POLICY stat_sessions_insert ON stat.sessions FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_sessions_insert ON stat.sessions FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_sessions_update ON stat.sessions;
-CREATE POLICY stat_sessions_update ON stat.sessions FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_sessions_update ON stat.sessions FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_sessions_delete ON stat.sessions;
-CREATE POLICY stat_sessions_delete ON stat.sessions FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_sessions_delete ON stat.sessions FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_metrics_daily: server telemetry metrics (gauge/counter per day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_metrics_daily (
@@ -247,13 +247,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_stat_agg_metrics_uniq ON stat.aggregate_me
 ALTER TABLE stat.aggregate_metrics_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_metrics_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_metrics_select ON stat.aggregate_metrics_daily;
-CREATE POLICY stat_agg_metrics_select ON stat.aggregate_metrics_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_metrics_select ON stat.aggregate_metrics_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_metrics_insert ON stat.aggregate_metrics_daily;
-CREATE POLICY stat_agg_metrics_insert ON stat.aggregate_metrics_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_metrics_insert ON stat.aggregate_metrics_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_metrics_update ON stat.aggregate_metrics_daily;
-CREATE POLICY stat_agg_metrics_update ON stat.aggregate_metrics_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_metrics_update ON stat.aggregate_metrics_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_metrics_delete ON stat.aggregate_metrics_daily;
-CREATE POLICY stat_agg_metrics_delete ON stat.aggregate_metrics_daily FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_metrics_delete ON stat.aggregate_metrics_daily FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_events_daily: event count by (property, eventType, eventName, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_events_daily (
@@ -269,11 +269,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_events_prop_day ON stat.aggregate_events
 ALTER TABLE stat.aggregate_events_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_events_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_events_select ON stat.aggregate_events_daily;
-CREATE POLICY stat_agg_events_select ON stat.aggregate_events_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_events_select ON stat.aggregate_events_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_events_insert ON stat.aggregate_events_daily;
-CREATE POLICY stat_agg_events_insert ON stat.aggregate_events_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_events_insert ON stat.aggregate_events_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_events_update ON stat.aggregate_events_daily;
-CREATE POLICY stat_agg_events_update ON stat.aggregate_events_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_events_update ON stat.aggregate_events_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_sessions_daily: session count, engagement, bounce by (property, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_sessions_daily (
@@ -289,11 +289,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_sessions_prop_day ON stat.aggregate_sess
 ALTER TABLE stat.aggregate_sessions_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_sessions_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_sessions_select ON stat.aggregate_sessions_daily;
-CREATE POLICY stat_agg_sessions_select ON stat.aggregate_sessions_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_sessions_select ON stat.aggregate_sessions_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_sessions_insert ON stat.aggregate_sessions_daily;
-CREATE POLICY stat_agg_sessions_insert ON stat.aggregate_sessions_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_sessions_insert ON stat.aggregate_sessions_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_sessions_update ON stat.aggregate_sessions_daily;
-CREATE POLICY stat_agg_sessions_update ON stat.aggregate_sessions_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_sessions_update ON stat.aggregate_sessions_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_conversions_daily: conversion count + value by (property, conversionId, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_conversions_daily (
@@ -309,11 +309,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_conv_prop_day ON stat.aggregate_conversi
 ALTER TABLE stat.aggregate_conversions_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_conversions_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_conv_select ON stat.aggregate_conversions_daily;
-CREATE POLICY stat_agg_conv_select ON stat.aggregate_conversions_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_conv_select ON stat.aggregate_conversions_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_conv_insert ON stat.aggregate_conversions_daily;
-CREATE POLICY stat_agg_conv_insert ON stat.aggregate_conversions_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_conv_insert ON stat.aggregate_conversions_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_conv_update ON stat.aggregate_conversions_daily;
-CREATE POLICY stat_agg_conv_update ON stat.aggregate_conversions_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_conv_update ON stat.aggregate_conversions_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_engagement_daily: total engagement time by (property, subjectId, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_engagement_daily (
@@ -329,11 +329,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_engage_prop_day ON stat.aggregate_engage
 ALTER TABLE stat.aggregate_engagement_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_engagement_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_engage_select ON stat.aggregate_engagement_daily;
-CREATE POLICY stat_agg_engage_select ON stat.aggregate_engagement_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_engage_select ON stat.aggregate_engagement_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_engage_insert ON stat.aggregate_engagement_daily;
-CREATE POLICY stat_agg_engage_insert ON stat.aggregate_engagement_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_engage_insert ON stat.aggregate_engagement_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_engage_update ON stat.aggregate_engagement_daily;
-CREATE POLICY stat_agg_engage_update ON stat.aggregate_engagement_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_engage_update ON stat.aggregate_engagement_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_geo_daily: event count by (property, country, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_geo_daily (
@@ -349,11 +349,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_geo_prop_day ON stat.aggregate_geo_daily
 ALTER TABLE stat.aggregate_geo_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_geo_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_geo_select ON stat.aggregate_geo_daily;
-CREATE POLICY stat_agg_geo_select ON stat.aggregate_geo_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_geo_select ON stat.aggregate_geo_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_geo_insert ON stat.aggregate_geo_daily;
-CREATE POLICY stat_agg_geo_insert ON stat.aggregate_geo_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_geo_insert ON stat.aggregate_geo_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_geo_update ON stat.aggregate_geo_daily;
-CREATE POLICY stat_agg_geo_update ON stat.aggregate_geo_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_geo_update ON stat.aggregate_geo_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_device_daily: event count by (property, deviceType, browser, os, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_device_daily (
@@ -369,11 +369,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_device_prop_day ON stat.aggregate_device
 ALTER TABLE stat.aggregate_device_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_device_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_device_select ON stat.aggregate_device_daily;
-CREATE POLICY stat_agg_device_select ON stat.aggregate_device_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_device_select ON stat.aggregate_device_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_device_insert ON stat.aggregate_device_daily;
-CREATE POLICY stat_agg_device_insert ON stat.aggregate_device_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_device_insert ON stat.aggregate_device_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_device_update ON stat.aggregate_device_daily;
-CREATE POLICY stat_agg_device_update ON stat.aggregate_device_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_device_update ON stat.aggregate_device_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.aggregate_traffic_source_daily: session count by (property, utm, day).
 CREATE TABLE IF NOT EXISTS stat.aggregate_traffic_source_daily (
@@ -389,11 +389,11 @@ CREATE INDEX IF NOT EXISTS idx_stat_agg_traffic_prop_day ON stat.aggregate_traff
 ALTER TABLE stat.aggregate_traffic_source_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.aggregate_traffic_source_daily FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_agg_traffic_select ON stat.aggregate_traffic_source_daily;
-CREATE POLICY stat_agg_traffic_select ON stat.aggregate_traffic_source_daily FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_traffic_select ON stat.aggregate_traffic_source_daily FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_traffic_insert ON stat.aggregate_traffic_source_daily;
-CREATE POLICY stat_agg_traffic_insert ON stat.aggregate_traffic_source_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_traffic_insert ON stat.aggregate_traffic_source_daily FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_agg_traffic_update ON stat.aggregate_traffic_source_daily;
-CREATE POLICY stat_agg_traffic_update ON stat.aggregate_traffic_source_daily FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_agg_traffic_update ON stat.aggregate_traffic_source_daily FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.alert_rules: per-property custom alert rules (stat README §7, stat
 -- DESIGN §3). rule_type 'threshold' compares the metric's current daily
@@ -426,13 +426,13 @@ CREATE INDEX IF NOT EXISTS idx_stat_alert_rules_prop_enabled ON stat.alert_rules
 ALTER TABLE stat.alert_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.alert_rules FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_alert_rules_select ON stat.alert_rules;
-CREATE POLICY stat_alert_rules_select ON stat.alert_rules FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_alert_rules_select ON stat.alert_rules FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_alert_rules_insert ON stat.alert_rules;
-CREATE POLICY stat_alert_rules_insert ON stat.alert_rules FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_alert_rules_insert ON stat.alert_rules FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_alert_rules_update ON stat.alert_rules;
-CREATE POLICY stat_alert_rules_update ON stat.alert_rules FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_alert_rules_update ON stat.alert_rules FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_alert_rules_delete ON stat.alert_rules;
-CREATE POLICY stat_alert_rules_delete ON stat.alert_rules FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_alert_rules_delete ON stat.alert_rules FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.funnels: pre-defined funnel definitions.
 CREATE TABLE IF NOT EXISTS stat.funnels (
@@ -449,13 +449,13 @@ CREATE INDEX IF NOT EXISTS idx_stat_funnels_prop ON stat.funnels (property_id);
 ALTER TABLE stat.funnels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.funnels FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_funnels_select ON stat.funnels;
-CREATE POLICY stat_funnels_select ON stat.funnels FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_funnels_select ON stat.funnels FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_funnels_insert ON stat.funnels;
-CREATE POLICY stat_funnels_insert ON stat.funnels FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_funnels_insert ON stat.funnels FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_funnels_update ON stat.funnels;
-CREATE POLICY stat_funnels_update ON stat.funnels FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_funnels_update ON stat.funnels FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_funnels_delete ON stat.funnels;
-CREATE POLICY stat_funnels_delete ON stat.funnels FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_funnels_delete ON stat.funnels FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- stat.accounts: org-level grouping of properties.
 CREATE TABLE IF NOT EXISTS stat.accounts (
@@ -469,13 +469,13 @@ CREATE TABLE IF NOT EXISTS stat.accounts (
 ALTER TABLE stat.accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.accounts FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_accounts_select ON stat.accounts;
-CREATE POLICY stat_accounts_select ON stat.accounts FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_accounts_select ON stat.accounts FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_accounts_insert ON stat.accounts;
-CREATE POLICY stat_accounts_insert ON stat.accounts FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_accounts_insert ON stat.accounts FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_accounts_update ON stat.accounts;
-CREATE POLICY stat_accounts_update ON stat.accounts FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_accounts_update ON stat.accounts FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_accounts_delete ON stat.accounts;
-CREATE POLICY stat_accounts_delete ON stat.accounts FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_accounts_delete ON stat.accounts FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- ──────────────────────────────────────────────────────────────────────────
 -- Story 3.4b.1 - Platform bootstrap creates one sentin8_stat_property per Sentin8 service.
@@ -567,13 +567,13 @@ CREATE INDEX IF NOT EXISTS idx_stat_rollups_metric_name
 ALTER TABLE stat.rollups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE stat.rollups FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS stat_rollups_select ON stat.rollups;
-CREATE POLICY stat_rollups_select ON stat.rollups FOR SELECT USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_rollups_select ON stat.rollups FOR SELECT USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_rollups_insert ON stat.rollups;
-CREATE POLICY stat_rollups_insert ON stat.rollups FOR INSERT WITH CHECK (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_rollups_insert ON stat.rollups FOR INSERT WITH CHECK (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_rollups_update ON stat.rollups;
-CREATE POLICY stat_rollups_update ON stat.rollups FOR UPDATE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_rollups_update ON stat.rollups FOR UPDATE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 DROP POLICY IF EXISTS stat_rollups_delete ON stat.rollups;
-CREATE POLICY stat_rollups_delete ON stat.rollups FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
+CREATE POLICY stat_rollups_delete ON stat.rollups FOR DELETE USING (sentin8_context_initialized() AND (env_id = sentin8_current_env_id()));
 
 -- ── Grants ──
 
