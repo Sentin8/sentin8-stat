@@ -88,7 +88,7 @@ pub struct EventEnvelope {
     pub props: serde_json::Value,
     /// Set at ingest when the PII deny-list stripped at least one key
     /// from `props` - dashboards distinguish cleaned payloads (stat DESIGN
-    /// §4, cross-cutting CC-7 doc alignment).
+    /// §4, cross-cutting doc alignment).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     /// Whether PII was stripped.
     pub props_pii_stripped: bool,

@@ -2839,7 +2839,7 @@
           },
           "props_pii_stripped": {
             "type": "boolean",
-            "description": "Set at ingest when the PII deny-list stripped at least one key\nfrom `props` - dashboards distinguish cleaned payloads (stat DESIGN\n§4, cross-cutting CC-7 doc alignment).\nWhether PII was stripped."
+            "description": "Set at ingest when the PII deny-list stripped at least one key\nfrom `props` - dashboards distinguish cleaned payloads (stat DESIGN\n§4, cross-cutting doc alignment).\nWhether PII was stripped."
           },
           "referrer": {
             "type": [

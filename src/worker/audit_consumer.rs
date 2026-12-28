@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Audit-volume consumer - SSE subscription to `sentin8:sys:audit:recorded`
-//! (stat DESIGN.md §2, STATW-2).
+//! (stat DESIGN.md §2).
 //!
 //! Sys's `POST /v1/audit` ingest API fans out one
 //! `sentin8:sys:audit:recorded` event per ingested audit record on the

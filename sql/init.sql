@@ -16,7 +16,7 @@
 -- Sentin8:Sys and ingested via `POST /v1/audit` (sys design §6.10). Stat keeps
 -- analytics only - Stat's embedded worker consumes `sentin8:sys:audit:recorded`
 -- from the bus
--- and aggregates into its own tables (DBX-STAT-1).
+-- and aggregates into its own tables.
 
 -- stat.properties: the unit of event grouping, bound to org/env.
 CREATE TABLE IF NOT EXISTS stat.properties (
@@ -50,8 +50,8 @@ CREATE POLICY stat_properties_update ON stat.properties FOR UPDATE USING (sentin
 DROP POLICY IF EXISTS stat_properties_delete ON stat.properties;
 CREATE POLICY stat_properties_delete ON stat.properties FOR DELETE USING (sentin8_context_initialized() AND (sentin8_bypass_rls() OR (env_id = sentin8_current_env_id())));
 
--- Policy stat-emit boot read - RETIRED (SBI-STAT-2, architecture-
--- principles §6.6a): emitters identify by `property_slug` (SBI-STAT-1)
+-- Policy stat-emit boot read - RETIRED (architecture-
+-- principles §6.6a): emitters identify by `property_slug`
 -- and stat resolves slug → property server-side at ingest. No non-stat
 -- service holds grants on stat.* anymore.
 
@@ -180,7 +180,7 @@ $$;
 -- executing role's search_path, and the superuser path resolves `auth`
 -- first - the partitions would be created as auth.stat_events_*, tables
 -- the partitioned parent never sees, and every insert would fail with
--- `no partition of relation "events" found for row` (STATPART-1).
+-- `no partition of relation "events" found for row`.
 DO $$
 DECLARE
     days INTEGER := 7;

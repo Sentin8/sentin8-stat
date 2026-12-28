@@ -145,7 +145,7 @@ pub async fn spawn(pool: sqlx::PgPool, config: &StatConfig, bus: BusClient) {
         });
     }
 
-    // Audit-volume consumer (STATW-2): SSE subscription to
+    // Audit-volume consumer SSE subscription to
     // `sentin8:sys:audit:recorded` (family `sys`, group `stat-audit`)
     // feeding the per-service audit-volume aggregate.
     {

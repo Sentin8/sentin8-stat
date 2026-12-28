@@ -66,7 +66,7 @@ pub async fn run_partition_maintenance(pool: sqlx::PgPool) {
         }
         Err(e) => {
             // Fail LOUD at boot: a missing-partition ingest is silent data
-            // loss (STATPART-1), so this is an error, not a warning.
+            // loss, so this is an error, not a warning.
             tracing::error!(error = %e, "stat: partition ensure failed at boot");
         }
     }

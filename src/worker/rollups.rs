@@ -55,7 +55,7 @@ pub async fn run_rollup_loop(pool: PgPool, bus: BusClient) {
 /// (published by `valkey_sub.rs` every 60s to `stat:rollups:minute`).
 ///
 /// Every updated day-bucket ALSO emits a `sentin8:stat:aggregate:updated`
-/// event on the `stat-pipeline` stream family (APP-1, stat DESIGN §10):
+/// event on the `stat-pipeline` stream family (stat DESIGN §10):
 /// payload-complete (property_id, aggregate, window, bucket_start, value,
 /// dimensions) so downstream apps apply store metrics without a callback.
 /// Fire-and-forget: a Bus outage degrades to the next pass re-emitting
@@ -188,7 +188,7 @@ async fn rollup_day(pool: &PgPool, bus: &BusClient) -> Result<(), String> {
             value,
         )
         .await?;
-        // APP-1: emit the payload-complete aggregate event for the updated
+        // emit the payload-complete aggregate event for the updated
         // day-bucket (fire-and-forget - a failed produce is retried by the
         // next pass because the DB upsert is idempotent and the query re-reads
         // the bucket).
