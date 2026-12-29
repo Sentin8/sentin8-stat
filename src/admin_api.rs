@@ -38,11 +38,17 @@ fn err_db(e: sqlx::Error) -> (StatusCode, String) {
 /// the system env, so a silent fallback leaks cross-tenant data and, in the
 /// delegated-token path, silently misroutes CRUD to the wrong env). 400 when
 /// missing/unparsable.
-fn target_env(q: &TargetEnvQuery) -> Result<Uuid, (StatusCode, String)> {
-    q.target_env_id
+fn target_env(q: &TargetEnvQuery, a: &auth::AuthContext) -> Result<Uuid, (StatusCode, String)> {
+    let env_id = q
+        .target_env_id
         .as_deref()
         .and_then(|s| Uuid::parse_str(s).ok())
-        .ok_or_else(|| (StatusCode::BAD_REQUEST, "missing target_env_id".into()))
+        .ok_or_else(|| (StatusCode::BAD_REQUEST, "missing target_env_id".into()))?;
+    // Cross-env authority (hardening §3.23.4): the shared rule - own env,
+    // platform admin, enrolled certificate workload, or a delegated token
+    // minted for the target env.
+    a.authorize_target_env(env_id)?;
+    Ok(env_id)
 }
 
 /// `POST /v1/admin/properties`
@@ -72,7 +78,7 @@ pub async fn create_property(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let prop = store::create_property(
         &state.pool,
         env_id,
@@ -118,7 +124,7 @@ pub async fn list_properties(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let props = store::list_properties(
         &state.pool,
         env_id,
@@ -158,7 +164,7 @@ pub async fn get_property(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let prop = store::get_property(
         &state.pool,
         env_id,
@@ -201,7 +207,7 @@ pub async fn update_property(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let prop = store::update_property(
         &state.pool,
         env_id,
@@ -251,7 +257,7 @@ pub async fn delete_property(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     store::delete_property(
         &state.pool,
         env_id,
@@ -301,7 +307,7 @@ pub async fn set_retention(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     store::set_retention(
         &state.pool,
         env_id,
@@ -343,7 +349,7 @@ pub async fn get_settings(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let prop = store::get_property(
         &state.pool,
         env_id,
@@ -390,7 +396,7 @@ pub async fn update_settings(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     store::update_settings(
         &state.pool,
         env_id,
@@ -606,7 +612,7 @@ pub async fn reaggregate(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
 
     let window =
         crate::worker::rollups::parse_reaggregate_window(req.from.as_deref(), req.to.as_deref())
@@ -695,7 +701,7 @@ pub async fn list_accounts(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let accounts = store::list_accounts(
         &state.pool,
         env_id,
@@ -734,7 +740,7 @@ pub async fn create_account(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     let account = store::create_account(
         &state.pool,
         env_id,
@@ -798,7 +804,7 @@ pub async fn create_alert_rule(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
     validate_alert_rule(&req)?;
 
     let mut conn = state.pool.begin().await.map_err(err_db)?;
@@ -881,7 +887,7 @@ pub async fn list_alert_rules(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
 
     let mut conn = state.pool.begin().await.map_err(err_db)?;
     store::set_rls(
@@ -938,7 +944,7 @@ pub async fn delete_alert_rule(
         sentin8::shield::EvalTarget::new("sentin8:stat:data:read"),
     )
     .await?;
-    let env_id = target_env(&q)?;
+    let env_id = target_env(&q, &a)?;
 
     let mut conn = state.pool.begin().await.map_err(err_db)?;
     store::set_rls(
